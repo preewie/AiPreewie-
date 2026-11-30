@@ -664,6 +664,80 @@ app.get("/api/wallet/balance", async (req, res) => {
     });
   }
 });
+// USERNAME REGISTER
+app.post("/api/register-username", async (req, res) => {
+  try {
+    const { username, password } = req.body || {};
+
+    if (!username || !password) {
+      return res.status(400).json({
+        status: "error",
+        message: "Username and password required"
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        status: "error",
+        message: "Password must be at least 6 characters"
+      });
+    }
+
+    const cleanUsername = username.trim().toLowerCase();
+
+    if (!/^[a-z0-9_]{3,20}$/.test(cleanUsername)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Username must be 3-20 characters (letters, numbers, underscore)"
+      });
+    }
+
+    const fakeEmail =
+      `${cleanUsername}@aipreewie.local`;
+
+    const { data, error } = await supabase.auth.admin.createUser({
+      email: fakeEmail,
+      password,
+      email_confirm: true
+    });
+
+    if (error) {
+      return res.status(400).json({
+        status: "error",
+        message: error.message
+      });
+    }
+
+    const { error: usernameError } = await supabase
+      .from("usernames")
+      .insert({
+        user_id: data.user.id,
+        username: cleanUsername
+      });
+
+    if (usernameError) {
+      await supabase.auth.admin.deleteUser(data.user.id);
+
+      return res.status(400).json({
+        status: "error",
+        message: usernameError.message
+      });
+    }
+
+    return res.json({
+      status: "success",
+      message: "Account created"
+    });
+
+  } catch (error) {
+    console.error("USERNAME REGISTER ERROR:", error);
+
+    return res.status(500).json({
+      status: "error",
+      message: "Registration failed"
+    });
+  }
+});
 app.listen(PORT, () => {
   console.log(`AiPreewie server running on port ${PORT}`);
 });
