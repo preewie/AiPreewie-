@@ -530,28 +530,53 @@ async function registerUser() {
 }
 
 async function loginUser() {
-  const email = document.getElementById('authEmail').value.trim();
+  const username = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   const msg = document.getElementById('authMessage');
 
-  if (!email || !password) {
-    msg.textContent = 'សូមបញ្ចូល Email និង Password';
+  if (!username || !password) {
+    msg.textContent = 'សូមបញ្ចូល Username និង Password';
     return;
   }
 
-  msg.textContent = 'កំពុងចូលគណនី...';
+  msg.textContent = 'កំពុង Login...';
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const response = await fetch(
+      'https://aipreewie-backend.onrender.com/api/login-username',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ username, password })
+      }
+    );
 
-  if (error) {
-    msg.textContent = error.message;
-    return;
+    const result = await response.json();
+
+    if (!response.ok) {
+      msg.textContent = result.message || 'Login មិនបាន';
+      return;
+    }
+
+    const { error } = await supabaseClient.auth.setSession({
+      access_token: result.session.access_token,
+      refresh_token: result.session.refresh_token
+    });
+
+    if (error) {
+      msg.textContent = error.message;
+      return;
+    }
+
+    msg.textContent = 'Login បានជោគជ័យ!';
+
+    updateAuthUI(result.session);
+
+  } catch (error) {
+    msg.textContent = 'មានបញ្ហាក្នុងការភ្ជាប់ Server';
   }
-
-  updateAuthUI(data.session);
 }
 
 async function logoutUser() {
