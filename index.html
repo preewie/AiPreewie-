@@ -1174,14 +1174,13 @@ async function adminDeleteVideo(storyId, videoType) {
     alert(error.message);
   }
 }
-// Open / Close story management
-let adminOpenStoryId = null;
 
-function toggleAdminStoryManage(storyId) {
-  adminOpenStoryId =
-    adminOpenStoryId === storyId ? null : storyId;
+// ===== ADMIN STORY LIST AND EDIT MODAL =====
 
-  adminLoadStories();
+let adminStoriesCache = [];
+
+function closeAdminEditModal() {
+  document.getElementById('adminEditModal')?.remove();
 }
 
 // Load all stories
@@ -1191,159 +1190,61 @@ async function adminLoadStories() {
 
   try {
     const result = await adminRequest('/api/admin/stories');
+    adminStoriesCache = result.stories || [];
 
-    if (!result.stories || result.stories.length === 0) {
-      list.textContent = 'មិនទាន់មានរឿងនៅក្នុងប្រព័ន្ធទេ។';
+    if (!adminStoriesCache.length) {
+      list.innerHTML = '<p class="empty">មិនទាន់មានរឿងនៅឡើយទេ។</p>';
       return;
     }
 
     list.innerHTML = `
       <div class="admin-stories-grid">
-        ${result.stories.map(story => `
+        ${adminStoriesCache.map(story => `
           <div class="admin-story-card">
-
             ${story.cover_url ? `
-              <img
-                class="admin-story-cover"
+              <img class="admin-story-cover"
                 src="${adminEscape(story.cover_url)}"
-                alt="${adminEscape(story.title)}"
-              >
+                alt="${adminEscape(story.title)}">
             ` : `
               <div class="admin-story-cover"
-                style="display:flex;align-items:center;justify-content:center;color:var(--muted)">
+                style="display:grid;place-items:center;font-size:35px">
                 📚
               </div>
             `}
 
             <div class="admin-story-info">
-
               <h3>${adminEscape(story.title)}</h3>
+              <p>${story.published ? '🟢 Published' : '🟠 Draft'}</p>
+              <p>Watch: $${Number(story.watch_price_usd || 0).toFixed(2)}</p>
+              <p>Download: $${Number(story.download_price_usd || 0).toFixed(2)}</p>
 
-              <p>
-                ${story.published
-                  ? '🟢 Published'
-                  : '🟠 Draft'}
+              <p class="small">
+                🎬 ${story.highlight_video_path ? 'មាន Highlight' : 'គ្មាន Highlight'}
               </p>
-
-              <p>
-                Watch: $${Number(story.watch_price_usd || 0).toFixed(2)}
+              <p class="small">
+                📺 ${story.watch_video_path ? 'មាន Watch' : 'គ្មាន Watch'}
               </p>
-
-              <p>
-                Download: $${Number(story.download_price_usd || 0).toFixed(2)}
+              <p class="small">
+                📥 ${story.download_video_path ? 'មាន Download' : 'គ្មាន Download'}
               </p>
-
-              <p>
-                Watch: ៛${Number(story.watch_price_khr || 0).toLocaleString()}
-              </p>
-
-              <p>
-                Download: ៛${Number(story.download_price_khr || 0).toLocaleString()}
-              </p>
-
-              <button class="primary" type="button"
-                onclick="toggleAdminStoryManage('${adminEscape(story.id)}')">
-                ${adminOpenStoryId === story.id
-                  ? '🔼 បិទការគ្រប់គ្រង'
-                  : '⚙️ គ្រប់គ្រង'}
-              </button>
-
             </div>
 
-            ${adminOpenStoryId === story.id ? `
-              <div class="admin-story-details">
+            <div class="admin-story-actions">
+              <button class="admin-edit-btn"
+                onclick="adminEditStory('${adminEscape(story.id)}')">
+                ✏️ Edit
+              </button>
 
-                <h4>🎬 Highlight Video</h4>
+              <button class="admin-video-btn"
+                onclick="adminEditStory('${adminEscape(story.id)}')">
+                🎬 Video
+              </button>
 
-                <p>
-                  ${story.highlight_video_path
-                    ? 'មានវីដេអូរួចហើយ'
-                    : 'មិនទាន់មានវីដេអូ'}
-                </p>
-
-                <input type="file"
-                  accept="video/mp4"
-                  id="video_highlight_${adminEscape(story.id)}">
-
-                <button class="primary" type="button"
-                  onclick="adminUploadVideo('${adminEscape(story.id)}','highlight')">
-                  ⬆️ Upload / Replace Highlight
-                </button>
-
-                ${story.highlight_video_path ? `
-                  <button class="primary" type="button"
-                    onclick="adminDeleteVideo('${adminEscape(story.id)}','highlight')">
-                    🗑️ Delete Highlight
-                  </button>
-                ` : ''}
-
-                <hr>
-
-                <h4>📺 Watch Video</h4>
-
-                <p>
-                  ${story.watch_video_path
-                    ? 'មានវីដេអូរួចហើយ'
-                    : 'មិនទាន់មានវីដេអូ'}
-                </p>
-
-                <input type="file"
-                  accept="video/mp4"
-                  id="video_watch_${adminEscape(story.id)}">
-
-                <button class="primary" type="button"
-                  onclick="adminUploadVideo('${adminEscape(story.id)}','watch')">
-                  ⬆️ Upload / Replace Watch
-                </button>
-
-                ${story.watch_video_path ? `
-                  <button class="primary" type="button"
-                    onclick="adminDeleteVideo('${adminEscape(story.id)}','watch')">
-                    🗑️ Delete Watch
-                  </button>
-                ` : ''}
-
-                <hr>
-
-                <h4>📥 Download Video</h4>
-
-                <p>
-                  ${story.download_video_path
-                    ? 'មានវីដេអូរួចហើយ'
-                    : 'មិនទាន់មានវីដេអូ'}
-                </p>
-
-                <input type="file"
-                  accept="video/mp4"
-                  id="video_download_${adminEscape(story.id)}">
-
-                <button class="primary" type="button"
-                  onclick="adminUploadVideo('${adminEscape(story.id)}','download')">
-                  ⬆️ Upload / Replace Download
-                </button>
-
-                ${story.download_video_path ? `
-                  <button class="primary" type="button"
-                    onclick="adminDeleteVideo('${adminEscape(story.id)}','download')">
-                    🗑️ Delete Download
-                  </button>
-                ` : ''}
-
-                <hr>
-
-                <button class="primary" type="button"
-                  onclick="adminEditStory('${adminEscape(story.id)}')">
-                  ✏️ កែប្រែរឿង
-                </button>
-
-                <button class="primary" type="button"
-                  onclick="adminArchiveStory('${adminEscape(story.id)}')">
-                  📦 Archive
-                </button>
-
-              </div>
-            ` : ''}
-
+              <button class="admin-delete-btn"
+                onclick="adminArchiveStory('${adminEscape(story.id)}')">
+                📦 Archive
+              </button>
+            </div>
           </div>
         `).join('')}
       </div>
@@ -1353,34 +1254,232 @@ async function adminLoadStories() {
     list.textContent = error.message;
   }
 }
-// Edit story title and description
+
+// Open full edit modal
 async function adminEditStory(id) {
-  const title = prompt('បញ្ចូលឈ្មោះរឿងថ្មី:');
-  if (title === null) return;
-
-  if (!title.trim()) {
-    alert('ឈ្មោះរឿងមិនអាចទទេបានទេ');
-    return;
-  }
-
-  const description = prompt('បញ្ចូលការពិពណ៌នាថ្មី:');
-  if (description === null) return;
-
   try {
-    await adminRequest(
-      '/api/admin/stories/' + encodeURIComponent(id),
-      'PATCH',
-      {
-        title: title.trim(),
-        description
-      }
+    let story = adminStoriesCache.find(
+      item => String(item.id) === String(id)
     );
 
-    alert('បានកែប្រែរឿងជោគជ័យ');
-    await adminLoadStories();
+    if (!story) {
+      const result = await adminRequest('/api/admin/stories');
+      adminStoriesCache = result.stories || [];
+      story = adminStoriesCache.find(
+        item => String(item.id) === String(id)
+      );
+    }
+
+    if (!story) {
+      alert('រកមិនឃើញរឿងនេះទេ');
+      return;
+    }
+
+    closeAdminEditModal();
+
+    const modal = document.createElement('div');
+    modal.id = 'adminEditModal';
+    modal.className = 'admin-modal';
+
+    modal.innerHTML = `
+      <div class="admin-modal-content">
+
+        <div class="admin-modal-header">
+          <h2 style="margin:0">✏️ កែប្រែរឿង</h2>
+          <button class="admin-modal-close"
+            onclick="closeAdminEditModal()">✕ បិទ</button>
+        </div>
+
+        <div class="admin-form-group">
+          <h4>📝 ព័ត៌មានរឿង</h4>
+
+          <label>ឈ្មោះរឿង</label>
+          <input class="field" id="editStoryTitle"
+            value="${adminEscape(story.title)}">
+
+          <label>ការពិពណ៌នារឿង</label>
+          <textarea class="field" id="editStoryDescription"
+            rows="4">${adminEscape(story.description || '')}</textarea>
+        </div>
+
+        <div class="admin-form-group">
+          <h4>🖼️ ប្ដូររូបភាព Cover</h4>
+          ${story.cover_url ? `
+            <img src="${adminEscape(story.cover_url)}"
+              style="width:100%;max-height:190px;object-fit:cover;border-radius:12px">
+          ` : ''}
+          <input type="file" id="editStoryCover"
+            accept="image/jpeg,image/png,image/webp">
+        </div>
+
+        <div class="admin-form-group">
+          <h4>🎬 តម្លៃ Watch</h4>
+          <div class="admin-price-grid">
+            <div>
+              <label>USD ($)</label>
+              <input class="field" id="editWatchUSD"
+                type="number" min="0" step="0.01"
+                value="${Number(story.watch_price_usd || 0)}">
+            </div>
+            <div>
+              <label>KHR (៛)</label>
+              <input class="field" id="editWatchKHR"
+                type="number" min="0" step="1"
+                value="${Number(story.watch_price_khr || 0)}">
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-form-group">
+          <h4>📥 តម្លៃ Download</h4>
+          <div class="admin-price-grid">
+            <div>
+              <label>USD ($)</label>
+              <input class="field" id="editDownloadUSD"
+                type="number" min="0" step="0.01"
+                value="${Number(story.download_price_usd || 0)}">
+            </div>
+            <div>
+              <label>KHR (៛)</label>
+              <input class="field" id="editDownloadKHR"
+                type="number" min="0" step="1"
+                value="${Number(story.download_price_khr || 0)}">
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-form-group">
+          <h4>⚙️ ស្ថានភាពរឿង</h4>
+          <select class="field" id="editStoryPublished">
+            <option value="false" ${!story.published ? 'selected' : ''}>
+              មិនទាន់ Publish
+            </option>
+            <option value="true" ${story.published ? 'selected' : ''}>
+              Publish
+            </option>
+          </select>
+        </div>
+
+        <div class="admin-section-title" style="margin-top:20px">
+          🎥 គ្រប់គ្រងវីដេអូ
+        </div>
+
+        ${[
+          ['highlight', '🎞️ Highlight Video', story.highlight_video_path],
+          ['watch', '📺 Watch Video', story.watch_video_path],
+          ['download', '📥 Download Video', story.download_video_path]
+        ].map(([type, label, path]) => `
+          <div class="admin-video-box">
+            <h4>${label}</h4>
+            <p class="small">
+              ${path ? '🟢 មានវីដេអូរួចហើយ' : '🟠 មិនទាន់មានវីដេអូ'}
+            </p>
+
+            <input type="file"
+              accept="video/mp4"
+              id="video_${type}_${adminEscape(story.id)}">
+
+            <button class="primary" type="button"
+              onclick="adminUploadVideo('${adminEscape(story.id)}','${type}')">
+              ⬆️ Upload / Replace
+            </button>
+
+            ${path ? `
+              <button class="primary" type="button"
+                style="background:#b52e45;color:white;margin-top:8px"
+                onclick="adminDeleteVideo('${adminEscape(story.id)}','${type}')">
+                🗑️ លុបវីដេអូ
+              </button>
+            ` : ''}
+          </div>
+        `).join('')}
+
+        <button class="primary" type="button"
+          id="saveEditStoryButton"
+          style="margin-top:18px">
+          💾 រក្សាទុកការកែប្រែ
+        </button>
+
+        <p id="editStoryMessage" class="small"></p>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    document.getElementById('saveEditStoryButton')
+      .onclick = () => adminSaveStoryEdit(id);
 
   } catch (error) {
     alert(error.message);
+  }
+}
+
+// Save edited story
+async function adminSaveStoryEdit(id) {
+  const message = document.getElementById('editStoryMessage');
+  const button = document.getElementById('saveEditStoryButton');
+
+  const title = document.getElementById('editStoryTitle').value.trim();
+  const description = document.getElementById('editStoryDescription').value;
+  const coverFile = document.getElementById('editStoryCover').files[0];
+
+  const watchUSD = Number(document.getElementById('editWatchUSD').value);
+  const watchKHR = Number(document.getElementById('editWatchKHR').value);
+  const downloadUSD = Number(document.getElementById('editDownloadUSD').value);
+  const downloadKHR = Number(document.getElementById('editDownloadKHR').value);
+
+  if (!title) {
+    message.textContent = 'សូមបញ្ចូលឈ្មោះរឿង';
+    return;
+  }
+
+  if ([watchUSD, watchKHR, downloadUSD, downloadKHR].some(
+    value => !Number.isFinite(value) || value < 0
+  )) {
+    message.textContent = 'សូមពិនិត្យតម្លៃម្តងទៀត';
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = 'កំពុងរក្សាទុក...';
+
+  try {
+    const body = {
+      title,
+      description,
+      watch_price_usd: watchUSD,
+      watch_price_khr: watchKHR,
+      download_price_usd: downloadUSD,
+      download_price_khr: downloadKHR,
+      published:
+        document.getElementById('editStoryPublished').value === 'true'
+    };
+
+    if (coverFile) {
+      message.textContent = 'កំពុង Upload Cover...';
+      const coverPath = await uploadStoryCover(coverFile);
+      body.cover_path = coverPath;
+      body.cover_url =
+        'https://gpyuzxcrpqzqphmnbdxa.supabase.co/storage/v1/object/public/story-covers/' + coverPath;
+    }
+
+    await adminRequest(
+      '/api/admin/stories/' + encodeURIComponent(id),
+      'PATCH',
+      body
+    );
+
+    message.textContent = 'បានរក្សាទុកជោគជ័យ!';
+
+    await adminLoadStories();
+
+    setTimeout(() => {
+      closeAdminEditModal();
+    }, 700);
+
+  } catch (error) {
+    message.textContent = error.message;
+    button.disabled = false;
   }
 }
 
@@ -1405,6 +1504,7 @@ async function adminArchiveStory(id) {
 }
 
 // ===== END ADMIN STORY MANAGEMENT =====
+
 
 // ===== STORE TABS AND STORY DATABASE =====
 
