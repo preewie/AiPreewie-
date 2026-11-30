@@ -515,6 +515,7 @@ body {
 
 
 
+
 <div id="admin" class="hide">
   <section>
     <h2>🛡️ Admin Dashboard</h2>
@@ -524,55 +525,88 @@ body {
       <p>ប្រព័ន្ធគ្រប់គ្រង AiPreewie</p>
     </div>
 
-    <div class="panel">
-      <h3>📚 បន្ថែមរឿងថ្មី</h3>
+    <!-- ADD NEW STORY -->
+    <div class="admin-section-card">
+      <div class="admin-section-title">
+        <div class="admin-section-icon">📚</div>
+        <div>បន្ថែមរឿងថ្មី</div>
+      </div>
 
-      <label>ឈ្មោះរឿង</label>
-      <input id="storyTitle" type="text"
-        placeholder="បញ្ចូលឈ្មោះរឿង">
+      <div class="admin-form-group">
+        <h4>📝 ព័ត៌មានរឿង</h4>
 
-      <label>ការពិពណ៌នារឿង</label>
-      <textarea id="storyDescription"
-        placeholder="បញ្ចូលការពិពណ៌នារឿង"></textarea>
+        <label>ឈ្មោះរឿង</label>
+        <input class="field" id="storyTitle"
+          type="text" placeholder="បញ្ចូលឈ្មោះរឿង">
 
-    <label>រូបភាព Cover រឿង</label>
-<input id="storyCoverFile" type="file"
-  accept="image/jpeg,image/png,image/webp">
+        <label>ការពិពណ៌នារឿង</label>
+        <textarea class="field" id="storyDescription"
+          rows="4" placeholder="បញ្ចូលការពិពណ៌នារឿង"></textarea>
+      </div>
 
-<div id="coverUploadMessage" style="font-size:13px;margin-top:6px"></div>
+      <div class="admin-form-group">
+        <h4>🖼️ រូបភាព Cover</h4>
+        <input id="storyCoverFile" type="file"
+          accept="image/jpeg,image/png,image/webp">
 
-      <label>តម្លៃ Watch (USD)</label>
-      <input id="storyWatchUSD" type="number"
-        min="0" step="0.01" value="0">
+        <div id="coverUploadMessage"
+          class="small"></div>
+      </div>
 
-      <label>តម្លៃ Download (USD)</label>
-      <input id="storyDownloadUSD" type="number"
-        min="0" step="0.01" value="0">
+      <div class="admin-form-group">
+        <h4>🎬 តម្លៃសម្រាប់មើល (Watch)</h4>
+        <div class="admin-price-grid">
+          <div>
+            <label>តម្លៃ USD ($)</label>
+            <input class="field" id="storyWatchUSD"
+              type="number" min="0" step="0.01" value="0">
+          </div>
+          <div>
+            <label>តម្លៃ KHR (៛)</label>
+            <input class="field" id="storyWatchKHR"
+              type="number" min="0" step="1" value="0">
+          </div>
+        </div>
+      </div>
 
-      <label>តម្លៃ Watch (KHR)</label>
-      <input id="storyWatchKHR" type="number"
-        min="0" step="1" value="0">
+      <div class="admin-form-group">
+        <h4>📥 តម្លៃសម្រាប់ Download</h4>
+        <div class="admin-price-grid">
+          <div>
+            <label>តម្លៃ USD ($)</label>
+            <input class="field" id="storyDownloadUSD"
+              type="number" min="0" step="0.01" value="0">
+          </div>
+          <div>
+            <label>តម្លៃ KHR (៛)</label>
+            <input class="field" id="storyDownloadKHR"
+              type="number" min="0" step="1" value="0">
+          </div>
+        </div>
+      </div>
 
-      <label>តម្លៃ Download (KHR)</label>
-      <input id="storyDownloadKHR" type="number"
-        min="0" step="1" value="0">
-
-      <label>ស្ថានភាពរឿង</label>
-      <select id="storyPublished">
-        <option value="false">មិនទាន់ Publish</option>
-        <option value="true">Publish</option>
-      </select>
+      <div class="admin-form-group">
+        <h4>⚙️ ស្ថានភាពរឿង</h4>
+        <select class="field" id="storyPublished">
+          <option value="false">🟠 មិនទាន់ Publish</option>
+          <option value="true">🟢 Publish</option>
+        </select>
+      </div>
 
       <button class="primary" type="button"
         onclick="adminCreateStory()">
-        ➕ បន្ថែមរឿង
+        ➕ បន្ថែមរឿងថ្មី
       </button>
 
-      <p id="storyFormMessage"></p>
+      <p id="storyFormMessage" class="small"></p>
     </div>
 
-    <div class="panel">
-      <h3>📖 បញ្ជីរឿងទាំងអស់</h3>
+    <!-- ALL STORIES -->
+    <div class="admin-section-card">
+      <div class="admin-section-title">
+        <div class="admin-section-icon">📖</div>
+        <div>បញ្ជីរឿងទាំងអស់</div>
+      </div>
 
       <button class="primary" type="button"
         onclick="adminLoadStories()">
@@ -580,53 +614,15 @@ body {
       </button>
 
       <div id="adminStoriesList">
-        <p>ចុចផ្ទុកបញ្ជីរឿង ដើម្បីមើលទិន្នន័យ។</p>
+        <p class="empty">
+          ចុចផ្ទុកបញ្ជីរឿង ដើម្បីមើលទិន្នន័យ។
+        </p>
       </div>
     </div>
 
-    <div class="grid">
-      <div class="tile">
-        <div class="tile-body">
-          <h3>📹 គ្រប់គ្រងវីដេអូ</h3>
-          <p>Upload វីដេអូពេញ និង Highlight</p>
-        </div>
-      </div>
-
-      <div class="tile">
-        <div class="tile-body">
-          <h3>💳 គ្រប់គ្រងការទូទាត់</h3>
-          <p>ពិនិត្យ និងបញ្ជាក់ការបង់ប្រាក់</p>
-        </div>
-      </div>
-
-      <div class="tile">
-        <div class="tile-body">
-          <h3>📱 គ្រប់គ្រង QR Code</h3>
-          <p>ប្ដូរ និងកំណត់ QR ទូទាត់ប្រាក់</p>
-        </div>
-      </div>
-
-      <div class="tile">
-        <div class="tile-body">
-          <h3>👥 គ្រប់គ្រងអតិថិជន</h3>
-          <p>មើលព័ត៌មានគណនី និងការទិញ</p>
-        </div>
-      </div>
-
-      <div class="tile">
-        <div class="tile-body">
-          <h3>📊 របាយការណ៍</h3>
-          <p>ចំណូល និងចំនួនអ្នកទិញ</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3>🔔 ស្ថានភាពប្រព័ន្ធ</h3>
-      <p>Admin Story Management កំពុងរៀបចំ។</p>
-    </div>
   </section>
 </div>
+
 
 
 <div id="updates" class="hide"><section><h2>✨ Updates</h2><div class="panel">Updates will appear here.</div></section></div>
