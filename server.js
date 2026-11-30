@@ -738,6 +738,72 @@ app.post("/api/register-username", async (req, res) => {
     });
   }
 });
+// USERNAME LOGIN
+app.post("/api/login-username", async (req, res) => {
+  try {
+    const { username, password } = req.body || {};
+
+    if (!username || !password) {
+      return res.status(400).json({
+        status: "error",
+        message: "Username and password required"
+      });
+    }
+
+    const cleanUsername = username.trim().toLowerCase();
+
+    const { data: usernameData, error: usernameError } =
+      await supabase
+        .from("usernames")
+        .select("username")
+        .eq("username", cleanUsername)
+        .maybeSingle();
+
+    if (usernameError || !usernameData) {
+      return res.status(401).json({
+        status: "error",
+        message: "Username or password incorrect"
+      });
+    }
+
+    const fakeEmail = `${cleanUsername}@aipreewie.local`;
+
+    const SUPABASE_ANON_KEY =
+      process.env.SUPABASE_ANON_KEY;
+
+    const loginClient = createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    const { data, error } =
+      await loginClient.auth.signInWithPassword({
+        email: fakeEmail,
+        password
+      });
+
+    if (error) {
+      return res.status(401).json({
+        status: "error",
+        message: "Username or password incorrect"
+      });
+    }
+
+    return res.json({
+      status: "success",
+      session: data.session,
+      user: data.user
+    });
+
+  } catch (error) {
+    console.error("USERNAME LOGIN ERROR:", error);
+
+    return res.status(500).json({
+      status: "error",
+      message: "Login failed"
+    });
+  }
+});
 app.listen(PORT, () => {
   console.log(`AiPreewie server running on port ${PORT}`);
 });
