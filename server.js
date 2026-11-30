@@ -755,7 +755,7 @@ app.post("/api/login-username", async (req, res) => {
     const { data: usernameData, error: usernameError } =
       await supabase
         .from("usernames")
-        .select("username")
+        .select("username, user_id")
         .eq("username", cleanUsername)
         .maybeSingle();
 
@@ -766,19 +766,36 @@ app.post("/api/login-username", async (req, res) => {
       });
     }
 
-    const fakeEmail = `${cleanUsername}@aipreewie.local`;
+    let loginEmail;
 
-    const SUPABASE_ANON_KEY =
-      process.env.SUPABASE_ANON_KEY;
+    // ADMIN LOGIN
+    if (cleanUsername === "aipreeadmin") {
+      const { data: adminUser, error: adminUserError } =
+        await supabase.auth.admin.getUserById(
+          usernameData.user_id
+        );
+
+      if (adminUserError || !adminUser.user) {
+        return res.status(401).json({
+          status: "error",
+          message: "Username or password incorrect"
+        });
+      }
+
+      loginEmail = adminUser.user.email;
+    } else {
+      // NORMAL USER LOGIN
+      loginEmail = `${cleanUsername}@aipreewie.local`;
+    }
 
     const loginClient = createClient(
       SUPABASE_URL,
-      SUPABASE_ANON_KEY
+      process.env.SUPABASE_ANON_KEY
     );
 
     const { data, error } =
       await loginClient.auth.signInWithPassword({
-        email: fakeEmail,
+        email: loginEmail,
         password
       });
 
